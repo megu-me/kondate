@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1週間の献立</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+      background: #f7f7f5;
+      color: #222;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 16px 20px;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 700; }
+    header p { font-size: 0.78rem; color: #888; margin-top: 2px; }
+
+    /* Nav */
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav button {
+      flex: 1;
+      padding: 14px 4px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: #888;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      min-height: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    nav button.active {
+      color: #d4622a;
+      border-bottom-color: #d4622a;
+      font-weight: 700;
+    }
+
+    /* Layout */
+    main { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Week list */
+    .day-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .day-head {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 10px;
+    }
+    .day-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-width: 60px;
+    }
+    .day-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      color: #555;
+    }
+    .tag-special { background: #fde8de; color: #c04a1a; }
+    .day-time { margin-left: auto; font-size: 0.75rem; color: #888; white-space: nowrap; }
+    .day-meals { padding: 10px 14px; display: grid; gap: 5px; }
+    .meal-row { display: flex; align-items: baseline; gap: 8px; font-size: 0.85rem; }
+    .meal-type {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      min-width: 34px;
+      text-align: center;
+    }
+    .t-rice { background: #b8936a; }
+    .t-soup { background: #e07b54; }
+    .t-main { background: #c0364c; }
+    .t-side { background: #4a9e8e; }
+    .meal-name { font-weight: 600; }
+    .meal-note { font-size: 0.75rem; color: #999; margin-left: 2px; }
+    .day-footer {
+      padding: 8px 14px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kcal { font-size: 0.75rem; color: #aaa; }
+    .recipe-btn {
+      font-size: 0.82rem;
+      color: #d4622a;
+      background: none;
+      border: 1px solid #d4622a;
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 36px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .recipe-btn:hover { background: #fde8de; }
+
+    /* Detail */
+    .back-btn {
+      background: none;
+      border: none;
+      color: #d4622a;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      padding: 4px 0;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .detail-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .recipe-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .recipe-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .recipe-head .ricon { font-size: 1.4rem; }
+    .recipe-head-text { flex: 1; }
+    .recipe-title { font-weight: 700; font-size: 0.95rem; }
+    .recipe-cat { font-size: 0.72rem; color: #999; }
+    .recipe-meta { text-align: right; font-size: 0.75rem; color: #888; }
+    .recipe-body { padding: 12px 14px; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 12px 0 6px;
+    }
+    .section-label:first-child { margin-top: 0; }
+    .ingr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 10px;
+    }
+    .ingr-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 3px 0;
+      border-bottom: 1px dashed #f0f0f0;
+    }
+    .ingr-qty { color: #999; font-size: 0.78rem; }
+    .steps ol { padding-left: 16px; }
+    .steps li { font-size: 0.84rem; margin-bottom: 5px; color: #333; }
+    .tip {
+      background: #fffbf0;
+      border-left: 3px solid #f0c040;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      border-radius: 0 6px 6px 0;
+      color: #555;
+    }
+    .nutr-row { display: flex; gap: 8px; margin-top: 8px; }
+    .nutr-item {
+      flex: 1;
+      background: #f7f7f5;
+      border-radius: 6px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .nutr-val { font-size: 0.9rem; font-weight: 700; color: #d4622a; }
+    .nutr-lbl { font-size: 0.62rem; color: #999; margin-top: 1px; }
+
+    /* Budget bar */
+    .budget-bar {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .budget-label { font-size: 0.82rem; font-weight: 700; }
+    .budget-amounts { font-size: 0.82rem; }
+    .budget-spent { font-weight: 700; color: #222; }
+    .budget-limit { color: #aaa; }
+    .budget-ok { color: #4a9e8e; font-weight: 700; }
+    .budget-over { color: #d4622a; font-weight: 700; }
+    .btrack { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+    .bfill-ok   { height: 100%; border-radius: 4px; background: #4a9e8e; transition: width 0.3s; }
+    .bfill-over { height: 100%; border-radius: 4px; background: #d4622a; transition: width 0.3s; }
+    .budget-note { font-size: 0.72rem; color: #888; margin-top: 5px; }
+
+    /* Shopping */
+    .shop-progress {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .shop-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .shop-progress-label { font-size: 0.82rem; font-weight: 700; }
+    .shop-progress-count { font-size: 0.78rem; color: #888; }
+    .progress-track {
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #4a9e8e;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    .shop-cat {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .shop-cat-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fafafa;
+      cursor: pointer;
+      user-select: none;
+    }
+    .shop-cat-head .cicon { font-size: 1rem; }
+    .shop-cat-name { font-weight: 700; font-size: 0.9rem; }
+    .shop-cat-count { margin-left: auto; font-size: 0.75rem; color: #aaa; }
+    .shop-cat-all {
+      font-size: 0.75rem;
+      color: #4a9e8e;
+      background: none;
+      border: 1px solid #4a9e8e;
+      border-radius: 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      min-height: 32px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shop-items-list { padding: 4px 14px; }
+    .shop-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .chk {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #ccc;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      color: transparent;
+    }
+    .shop-item.checked .chk { background: #4a9e8e; border-color: #4a9e8e; color: #fff; }
+    .shop-item.checked .shop-iname { text-decoration: line-through; color: #bbb; }
+    .shop-item.checked .shop-use { text-decoration: line-through; color: #ccc; }
+    .shop-item-text { flex: 1; min-width: 0; }
+    .shop-iname { font-size: 0.88rem; display: block; }
+    .shop-use { font-size: 0.7rem; color: #aaa; display: block; margin-top: 1px; }
+    .shop-iqty { font-size: 0.75rem; color: #888; white-space: nowrap; }
+    .shop-iprice { font-size: 0.78rem; color: #555; font-weight: 600; white-space: nowrap; min-width: 42px; text-align: right; }
+    .shop-iprice-zero { font-size: 0.72rem; color: #bbb; white-space: nowrap; min-width: 42px; text-align: right; }
+    .cat-subtotal { font-size: 0.75rem; color: #888; text-align: right; padding: 6px 14px 8px; border-top: 1px dashed #f0f0f0; }
+    .reset-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: none;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: #999;
+      margin-top: 6px;
+    }
+    .reset-btn:hover { background: #f5f5f5; }
+
+    /* Nutrition */
+    @media (max-width: 480px) {
+      .ingr-grid { grid-template-columns: 1fr; }
+      .nutr-row { flex-wrap: wrap; }
+      .nutr-item { min-width: calc(50% - 4px); }
+      .back-btn { padding: 10px 0; font-size: 0.92rem; }
+      main { padding: 12px; }
+    }
+
+    .nutr-person-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .person-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .person-icon { font-size: 1.5rem; }
+    .person-name { font-weight: 700; font-size: 0.95rem; }
+    .person-desc { font-size: 0.73rem; color: #999; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: #666; margin-bottom: 3px; }
+    .bar-track { height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+    .bc1 { background: #6b8fd4; }
+    .bc2 { background: #e8b84b; }
+    .bc3 { background: #e07b54; }
+    .bc4 { background: #4a9e8e; }
+    .person-note { font-size: 0.78rem; color: #888; background: #f7f7f5; padding: 8px 10px; border-radius: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍱 1週間の献立</h1>
+  <p>5人家族 / 30分以内 / 栄養バランス重視</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('week')">📅 週間献立</button>
+  <button onclick="showTab('shopping')">🛒 買い物リスト</button>
+  <button onclick="showTab('nutrition')">💪 栄養情報</button>
+</nav>
+
+<main>
+  <div id="tab-week" class="tab-panel active">
+    <div id="week-list"></div>
+    <div id="week-detail" style="display:none"></div>
+  </div>
+
+  <div id="tab-shopping" class="tab-panel">
+    <div id="shop-budget-bar"></div>
+    <div id="shop-progress-bar"></div>
+    <div id="shopping-list"></div>
+    <button class="reset-btn" onclick="resetChecks()">↺ チェックをリセット</button>
+  </div>
+
+  <div id="tab-nutrition" class="tab-panel">
+    <div id="nutrition-list"></div>
+  </div>
+</main>
+
+<script>
+// ========== DATA ==========
+
+const meals = [
+  {
+    day: "月曜日",
+    tags: ["子ども大好き", "揚げ物"],
+    time: 30,
+    kcal: 620,
+    rice: "白ごはん",
+    soup: "豆腐とわかめの味噌汁",
+    main: "鶏の唐揚げ",
+    side: "ほうれん草のごま和え",
+    recipes: [
+      {
+        name: "鶏の唐揚げ", icon: "🍗", cat: "メイン・揚げ物", time: 20, kcal: 380,
+        nutr: { protein: 32, carb: 18, fat: 19, calcium: 28 },
+        ingr: [
+          ["鶏もも肉", "600g"], ["醤油", "大さじ3"], ["酒", "大さじ2"],
+          ["みりん", "大さじ1"], ["にんにく（すりおろし）", "小さじ1"],
+          ["生姜（すりおろし）", "小さじ1"], ["片栗粉", "大さじ4"], ["揚げ油", "適量"]
+        ],
+        steps: [
+          "鶏もも肉を一口大に切る。醤油・酒・みりん・すりおろしにんにく・生姜・マヨネーズ大さじ1を混ぜ、15分漬ける（マヨネーズで柔らかくジューシーになる！）。",
+          "片栗粉をしっかりまぶし、170℃の油で4分揚げて取り出し30秒休ませる。",
+          "油を190℃に上げて1〜2分二度揚げ。外はカリカリ、中はジューシーに仕上がる。"
+        ],
+        tip: "二度揚げがカリカリの秘訣！下味をつけたまま朝冷蔵庫に入れておくと帰宅後すぐ揚げられて時短◎ 4歳の子には小さめカットで。"
+      },
+      {
+        name: "ほうれん草のごま和え", icon: "🥬", cat: "副菜", time: 10, kcal: 80,
+        nutr: { protein: 4, carb: 6, fat: 4, calcium: 62 },
+        ingr: [
+          ["ほうれん草", "1袋(200g)"], ["すりごま", "大さじ2"],
+          ["醤油", "大さじ1"], ["砂糖", "小さじ1"], ["みりん", "小さじ1"]
+        ],
+        steps: [
+          "ほうれん草を塩少々入れた熱湯で1〜2分茹で、冷水で冷まして水気を絞る。",
+          "3〜4cmに切り、すりごま・醤油・砂糖・みりんで和える。"
+        ],
+        tip: "茎を短めに切ると子どもが食べやすい。ごまの香りで食が進む！"
+      },
+      {
+        name: "豆腐とわかめの味噌汁", icon: "🍲", cat: "汁物", time: 8, kcal: 65,
+        nutr: { protein: 5, carb: 4, fat: 2, calcium: 72 },
+        ingr: [
+          ["木綿豆腐", "1/2丁"], ["乾燥わかめ", "大さじ1"],
+          ["だし", "800ml"], ["味噌", "大さじ2〜3"]
+        ],
+        steps: [
+          "だしを沸かし、さいの目に切った豆腐とわかめを入れる。",
+          "ひと煮立ちしたら味噌を溶かして完成。"
+        ],
+        tip: "だしパックを使うと時短！豆腐のたんぱく質でパパの栄養補給にも◎"
+      }
+    ]
+  },
+  {
+    day: "火曜日",
+    tags: ["魚料理", "さっぱり"],
+    time: 25,
+    kcal: 570,
+    rice: "白ごはん",
+    soup: "玉ねぎと卵のスープ",
+    main: "鮭の照り焼き",
+    side: "きゅうりとわかめの酢の物",
+    recipes: [
+      {
+        name: "鮭の照り焼き", icon: "🐟", cat: "メイン・魚料理", time: 15, kcal: 310,
+        nutr: { protein: 28, carb: 14, fat: 12, calcium: 20 },
+        ingr: [
+          ["生鮭切り身", "5切れ"], ["醤油", "大さじ2"], ["みりん", "大さじ2"],
+          ["酒", "大さじ1"], ["砂糖", "小さじ1"], ["サラダ油", "小さじ2"]
+        ],
+        steps: [
+          "鮭の水気をしっかり拭き取り、両面に薄力粉（少量・分量外）を薄くまぶす（タレが絡みやすくなる）。",
+          "油を熱したフライパンで皮目から中火3分焼く。裏返して蓋をし弱火で2分蒸し焼き。",
+          "余分な油をキッチンペーパーで拭き取り、合わせ調味料（醤油・みりん・砂糖・酒）を加えて照りが出るまで全体に絡める。"
+        ],
+        tip: "皮目から焼いて蒸し焼きが人気の技！タレを多めに作ってご飯にかけると子どもが喜ぶ◎ DHAで子どもの脳の発達・パパのマラソンにも◎"
+      },
+      {
+        name: "きゅうりとわかめの酢の物", icon: "🥒", cat: "副菜", time: 8, kcal: 45,
+        nutr: { protein: 2, carb: 8, fat: 0, calcium: 55 },
+        ingr: [
+          ["きゅうり", "2本"], ["乾燥わかめ", "大さじ1"], ["塩", "少々"],
+          ["酢", "大さじ2"], ["砂糖", "大さじ1"], ["醤油", "小さじ1"]
+        ],
+        steps: [
+          "きゅうりを薄切りにして塩をふり、5分後に水気を絞る。",
+          "わかめを水で戻して食べやすく切る。",
+          "酢・砂糖・醤油を混ぜ、きゅうりとわかめを和える。"
+        ],
+        tip: "子どもには酢を少し減らして甘めに仕上げると食べやすい。"
+      },
+      {
+        name: "玉ねぎと卵のスープ", icon: "🥣", cat: "汁物", time: 10, kcal: 90,
+        nutr: { protein: 6, carb: 8, fat: 4, calcium: 30 },
+        ingr: [
+          ["玉ねぎ", "1個"], ["卵", "2個"], ["コンソメ", "2個"],
+          ["水", "800ml"], ["塩こしょう", "少々"]
+        ],
+        steps: [
+          "薄切り玉ねぎをコンソメを溶かしたお湯で柔らかくなるまで煮る。",
+          "溶き卵を回し入れてふんわり固まったら塩こしょうで味を整える。"
+        ],
+        tip: "コンソメスープは子どもが飲みやすい！玉ねぎを甘くなるまでよく煮ると◎"
+      }
+    ]
+  },
+  {
+    day: "水曜日",
+    tags: ["子ども大好き", "ごちそう"],
+    time: 30,
+    kcal: 680,
+    rice: "白ごはん",
+    soup: "豚汁（根菜たっぷり）",
+    main: "ハンバーグ",
+    side: "コールスロー",
+    recipes: [
+      {
+        name: "ハンバーグ", icon: "🍔", cat: "メイン・洋食", time: 20, kcal: 420,
+        nutr: { protein: 26, carb: 16, fat: 26, calcium: 45 },
+        ingr: [
+          ["合いびき肉", "500g"], ["玉ねぎ", "1/2個"], ["パン粉", "大さじ4"],
+          ["牛乳", "大さじ3"], ["卵", "1個"], ["塩こしょう・ナツメグ", "各少々"],
+          ["サラダ油", "小さじ2"], ["ケチャップ・ウスターソース", "各大さじ2"]
+        ],
+        steps: [
+          "玉ねぎをみじん切りにしレンジ600Wで2分加熱→冷ます。パン粉を牛乳に浸しておく。",
+          "ひき肉に塩こしょうを加えて先に粘りが出るまでこね、玉ねぎ・パン粉・卵・ナツメグを加えてさらに混ぜる。",
+          "5等分にして両手でキャッチボールして空気を抜き、小判型に成形。中央を少し凹ませる（縮み防止）。",
+          "油を熱したフライパンで中火2分焼き色をつけ、裏返して水大さじ2を入れ蓋をして弱火7分蒸し焼き。竹串を刺して透明な肉汁が出ればOK。ソースをかけて完成。"
+        ],
+        tip: "キャッチボールで空気抜き・中央凹ませが人気の技！子どもと一緒に形を作ると楽しい◎ 4歳の子にはソース少なめに。"
+      },
+      {
+        name: "コールスロー", icon: "🥗", cat: "副菜", time: 10, kcal: 85,
+        nutr: { protein: 2, carb: 9, fat: 4, calcium: 40 },
+        ingr: [
+          ["キャベツ", "1/4個"], ["にんじん", "1/3本"], ["塩", "小さじ1/2"],
+          ["マヨネーズ", "大さじ3"], ["酢", "大さじ1"], ["砂糖", "小さじ1"]
+        ],
+        steps: [
+          "キャベツ・にんじんを千切りにして塩もみし、5分後に水気を絞る。",
+          "マヨネーズ・酢・砂糖で和えて完成。"
+        ],
+        tip: "コーンを加えると子どもが喜ぶ！ビタミンCが豊富で風邪予防にも◎"
+      },
+      {
+        name: "豚汁", icon: "🍲", cat: "汁物（具だくさん）", time: 15, kcal: 140,
+        nutr: { protein: 8, carb: 12, fat: 6, calcium: 35 },
+        ingr: [
+          ["豚こま切れ肉", "150g"], ["大根", "1/5本"], ["にんじん", "1/2本"],
+          ["ごぼう", "1/3本"], ["こんにゃく", "1/2枚"],
+          ["だし", "900ml"], ["味噌", "大さじ3"], ["ごま油", "小さじ1"]
+        ],
+        steps: [
+          "野菜を食べやすく切り、ごぼうはアク抜きする。",
+          "ごま油で豚肉を炒め、野菜を加えてさらに炒める。",
+          "だしを加えて煮て、柔らかくなったら味噌を溶かす。"
+        ],
+        tip: "根菜たっぷりで食物繊維・ミネラル補給。パパのレース後の回復食にも！"
+      }
+    ]
+  },
+  {
+    day: "木曜日",
+    tags: ["野菜たっぷり", "炒め物"],
+    time: 20,
+    kcal: 540,
+    rice: "白ごはん",
+    soup: "中華風かき玉スープ",
+    main: "豚肉と野菜の炒め物",
+    side: "冷奴",
+    recipes: [
+      {
+        name: "豚肉と野菜の炒め物", icon: "🥩", cat: "メイン・炒め物", time: 15, kcal: 320,
+        nutr: { protein: 24, carb: 14, fat: 16, calcium: 30 },
+        ingr: [
+          ["豚薄切り肉", "300g"], ["キャベツ", "1/4個"], ["にんじん", "1/2本"],
+          ["ピーマン", "2個"], ["もやし", "1袋"],
+          ["醤油・オイスターソース", "各大さじ1〜2"],
+          ["にんにく", "1かけ"], ["ごま油", "小さじ1"]
+        ],
+        steps: [
+          "野菜を食べやすく切る（ピーマンは子どもには小さめに）。",
+          "フライパンに油とにんにくを熱し、豚肉を炒める。",
+          "野菜を順に加えて強火で炒め、醤油・オイスターソース・ごま油で味付け。"
+        ],
+        tip: "豚肉のビタミンB1がパパの疲労回復に◎。子どもが嫌いな野菜は小さく切るか量を減らして！"
+      },
+      {
+        name: "冷奴", icon: "🫕", cat: "副菜", time: 3, kcal: 70,
+        nutr: { protein: 6, carb: 2, fat: 4, calcium: 80 },
+        ingr: [
+          ["絹豆腐", "2丁"], ["醤油", "大さじ1.5"],
+          ["ごま油", "少々"], ["青ねぎ・かつお節", "適量"]
+        ],
+        steps: [
+          "豆腐を食べやすい大きさに切って盛り付ける。",
+          "醤油・ごま油・薬味を添えて完成。"
+        ],
+        tip: "3分で完成！カルシウム・タンパク質を手軽に摂れる万能副菜。"
+      },
+      {
+        name: "中華風かき玉スープ", icon: "🥣", cat: "汁物", time: 8, kcal: 75,
+        nutr: { protein: 5, carb: 6, fat: 3, calcium: 25 },
+        ingr: [
+          ["卵", "3個"], ["鶏ガラスープの素", "大さじ1"],
+          ["水", "800ml"], ["片栗粉", "大さじ1"],
+          ["醤油", "小さじ1"], ["ごま油", "少々"]
+        ],
+        steps: [
+          "水と鶏ガラスープの素を煮立て、水溶き片栗粉でとろみをつける。",
+          "溶き卵を細く回し入れてふんわり混ぜ、醤油・ごま油で味を整える。"
+        ],
+        tip: "とろみがあって子どもも飲みやすい！生姜を少し入れると体が温まる◎"
+      }
+    ]
+  },
+  {
+    day: "金曜日",
+    tags: ["揚げ物", "金曜ご褒美"],
+    time: 30,
+    kcal: 650,
+    rice: "白ごはん",
+    soup: "コーンポタージュ（市販OK）",
+    main: "チキン南蛮",
+    side: "にんじんと枝豆のサラダ",
+    recipes: [
+      {
+        name: "チキン南蛮", icon: "🍗", cat: "メイン・揚げ物", time: 25, kcal: 400,
+        nutr: { protein: 30, carb: 28, fat: 18, calcium: 35 },
+        ingr: [
+          ["鶏むね肉", "500g"], ["塩こしょう", "少々"],
+          ["薄力粉", "大さじ3"], ["卵", "1個"], ["揚げ油", "適量"],
+          ["甘酢（酢大さじ3・砂糖大さじ2・醤油大さじ1）", "合わせる"],
+          ["タルタル（ゆで卵1個・マヨ大さじ4・玉ねぎ少々）", "混ぜる"]
+        ],
+        steps: [
+          "鶏むね肉は繊維に逆らって1cm厚のそぎ切りにし（柔らかくなる）、塩こしょう→薄力粉→溶き卵の順につける。",
+          "180℃の油できつね色になるまで4〜5分揚げる。",
+          "揚げたて熱いうちに甘酢（酢・砂糖・醤油・みりんを合わせたもの）にくぐらせ1分浸す。",
+          "器に盛りタルタルソース（ゆで卵・マヨネーズ・みじん切り玉ねぎ・塩こしょう）をたっぷりかける。"
+        ],
+        tip: "繊維に逆らって切るのが柔らかさの秘訣！熱いうちに甘酢に浸けるのがポイント。タルタルは多めに作ると子どもが喜ぶ◎ 金曜のご褒美ご飯♪"
+      },
+      {
+        name: "にんじんと枝豆のサラダ", icon: "🥕", cat: "副菜", time: 8, kcal: 90,
+        nutr: { protein: 4, carb: 10, fat: 3, calcium: 30 },
+        ingr: [
+          ["にんじん", "1本"], ["冷凍枝豆", "80g"], ["塩", "少々"],
+          ["マヨネーズ", "大さじ2"], ["醤油・砂糖", "各少々"]
+        ],
+        steps: [
+          "にんじんを千切りにして軽く塩もみし、レンジで1分加熱して冷ます。",
+          "枝豆を解凍し、にんじんとマヨネーズ・醤油・砂糖で和える。"
+        ],
+        tip: "β-カロテンが子どもの免疫力アップに！彩りも◎"
+      },
+      {
+        name: "コーンポタージュ", icon: "🌽", cat: "汁物（市販OK）", time: 5, kcal: 110,
+        nutr: { protein: 3, carb: 15, fat: 4, calcium: 40 },
+        ingr: [
+          ["コーンポタージュ缶 or パウダー", "5人分"], ["牛乳", "200ml"]
+        ],
+        steps: [
+          "市販のコーンポタージュに牛乳を加えて温める。",
+          "塩こしょうで味を整えて完成。"
+        ],
+        tip: "金曜は疲れているので汁物は市販OK！子どもが大好きな甘いスープ♪"
+      }
+    ]
+  },
+  {
+    day: "土曜日",
+    tags: ["和食", "定番"],
+    time: 30,
+    kcal: 600,
+    rice: "白ごはん",
+    soup: "あさりの味噌汁",
+    main: "肉じゃが",
+    side: "トマトとレタスのサラダ",
+    recipes: [
+      {
+        name: "肉じゃが", icon: "🥔", cat: "メイン・煮物", time: 25, kcal: 360,
+        nutr: { protein: 18, carb: 36, fat: 10, calcium: 20 },
+        ingr: [
+          ["牛薄切り肉（or豚）", "250g"], ["じゃがいも", "4個"],
+          ["玉ねぎ", "1個"], ["にんじん", "1本"], ["しらたき", "1袋"],
+          ["だし", "400ml"], ["醤油", "大さじ3"], ["みりん・酒", "各大さじ2"],
+          ["砂糖", "大さじ1.5"]
+        ],
+        steps: [
+          "じゃがいもを大きめに切り水にさらす。玉ねぎはくし切り、にんじんは乱切り。しらたきは食べやすく切り下茹でする。",
+          "油を熱して豚肉をほぐしながら炒め、玉ねぎ→にんじん→じゃがいも→しらたきの順に加えて全体に油が回るまで炒める。",
+          "だしを加えて煮立てアクを取り、砂糖→みりん→酒→醤油の順に加える（この順番が味がしみるコツ！）。",
+          "落とし蓋をして中火15分。じゃがいもに竹串がスッと通ったら完成。煮崩れ防止のためあまり混ぜない。"
+        ],
+        tip: "調味料は砂糖→みりん→酒→醤油の順が人気の技！落とし蓋でじっくり味をしみこませると絶品に。肉じゃがは豚肉でも十分美味しい◎"
+      },
+      {
+        name: "トマトとレタスのサラダ", icon: "🥗", cat: "副菜", time: 5, kcal: 60,
+        nutr: { protein: 2, carb: 7, fat: 3, calcium: 25 },
+        ingr: [
+          ["レタス", "1/2玉"], ["ミニトマト", "10個"],
+          ["ドレッシング（市販）", "適量"]
+        ],
+        steps: [
+          "レタスを手でちぎり、ミニトマトを半分に切る。",
+          "お好みのドレッシングをかけて完成。"
+        ],
+        tip: "5分で完成！子どもがミニトマトを並べてお手伝いできる◎"
+      },
+      {
+        name: "あさりの味噌汁", icon: "🐚", cat: "汁物", time: 10, kcal: 55,
+        nutr: { protein: 5, carb: 4, fat: 1, calcium: 38 },
+        ingr: [
+          ["あさり（砂抜き済み）", "200g"], ["だし", "800ml"],
+          ["味噌", "大さじ2〜3"], ["長ねぎ", "適量"]
+        ],
+        steps: [
+          "あさりを水で洗い、だしを沸かしてあさりを入れる。",
+          "あさりが開いたら味噌を溶かし、長ねぎを散らす。"
+        ],
+        tip: "あさりは鉄分・亜鉛が豊富！子どもの成長に必須ミネラル。缶詰でもOK。"
+      }
+    ]
+  },
+  {
+    day: "日曜日",
+    tags: ["家族で楽しむ", "中華"],
+    time: 30,
+    kcal: 590,
+    rice: "白ごはん",
+    soup: "中華スープ",
+    main: "餃子",
+    side: "もやしのナムル",
+    recipes: [
+      {
+        name: "餃子", icon: "🥟", cat: "メイン・中華", time: 30, kcal: 350,
+        nutr: { protein: 20, carb: 34, fat: 12, calcium: 40 },
+        ingr: [
+          ["餃子の皮", "40枚"], ["豚ひき肉", "300g"],
+          ["キャベツ", "1/4個"], ["ニラ", "1/2束"],
+          ["にんにく・生姜", "各1かけ"],
+          ["醤油・ごま油", "各大さじ1"], ["塩こしょう", "少々"],
+          ["サラダ油", "大さじ1.5"], ["水（焼き用）", "1/3カップ"]
+        ],
+        steps: [
+          "キャベツをみじん切りにして塩ひとつまみで5分もみ、しっかり水気を絞る（水分が多いとベチャっとなる）。ニラも細かく刻む。",
+          "豚ひき肉に醤油・ごま油・塩こしょうを加えて粘りが出るまでよくこね、キャベツ・ニラ・すりおろしにんにく・生姜を加えてさらに混ぜる。",
+          "皮の中央に餡を適量のせ、縁に水をつけてひだを作りながら包む（子どもと一緒に楽しもう！）。",
+          "フライパンに油を熱し餃子を並べ中火2分焼く。熱湯1/3カップを一気に入れて蓋をし5分蒸し焼き。蓋を外して水分を飛ばしパリッと仕上げる。"
+        ],
+        tip: "キャベツの水分をしっかり絞るのが美味しさの秘訣！熱湯で蒸すと時短になる。子どもと一緒に包む時間が日曜の楽しみ♪ 多めに作って冷凍保存も◎"
+      },
+      {
+        name: "もやしのナムル", icon: "🌿", cat: "副菜", time: 8, kcal: 65,
+        nutr: { protein: 3, carb: 5, fat: 3, calcium: 20 },
+        ingr: [
+          ["もやし", "1袋"], ["にんじん", "1/4本"], ["塩", "少々"],
+          ["ごま油", "小さじ2"], ["白ごま", "大さじ1"]
+        ],
+        steps: [
+          "もやしとにんじん（千切り）を熱湯で1〜2分茹でて水気を切る。",
+          "熱いうちにごま油・塩・ごまで和える。"
+        ],
+        tip: "餃子の油っぽさをさっぱりリセット！にんにくは子どもには少なめに。"
+      },
+      {
+        name: "中華スープ", icon: "🥣", cat: "汁物", time: 8, kcal: 65,
+        nutr: { protein: 4, carb: 6, fat: 2, calcium: 22 },
+        ingr: [
+          ["鶏ガラスープの素", "大さじ1.5"], ["水", "900ml"],
+          ["卵", "1個"], ["長ねぎ", "1/2本"],
+          ["醤油", "小さじ1"], ["ごま油", "少々"]
+        ],
+        steps: [
+          "スープを沸かし、薄切り長ねぎを加えて1〜2分煮る。",
+          "溶き卵を回し入れ、醤油・ごま油で味を整える。"
+        ],
+        tip: "餃子に合う中華スープ！シンプルで子どもも飲みやすい。"
+      }
+    ]
+  }
+];
+
+const BUDGET = 10000;
+
+const shoppingData = [
+  {
+    cat: "肉・魚類", icon: "🥩",
+    items: [
+      { name: "鶏もも肉",             qty: "600g",   price: 500,  use: "月：唐揚げ" },
+      { name: "鶏むね肉",             qty: "500g",   price: 300,  use: "金：チキン南蛮" },
+      { name: "生鮭切り身",           qty: "5切れ",  price: 600,  use: "火：照り焼き" },
+      { name: "合いびき肉",           qty: "500g",   price: 550,  use: "水：ハンバーグ" },
+      { name: "豚薄切り肉",           qty: "300g",   price: 350,  use: "木：炒め物" },
+      { name: "豚こま切れ肉",         qty: "150g",   price: 180,  use: "水：豚汁" },
+      { name: "豚薄切り肉（肉じゃが用）", qty: "250g", price: 280, use: "土：肉じゃが ※豚で節約" },
+      { name: "豚ひき肉",             qty: "300g",   price: 330,  use: "日：餃子" },
+      { name: "あさり（砂抜き済み）", qty: "200g",   price: 280,  use: "土：味噌汁" },
+    ]
+  },
+  {
+    cat: "野菜類", icon: "🥦",
+    items: [
+      { name: "ほうれん草",  qty: "1袋(200g)", price: 150, use: "月：ごま和え" },
+      { name: "キャベツ",    qty: "1玉",       price: 200, use: "水・木・日" },
+      { name: "レタス",      qty: "1玉",       price: 150, use: "土：サラダ" },
+      { name: "玉ねぎ",      qty: "4個",       price: 180, use: "火・水・土・日" },
+      { name: "にんじん",    qty: "3本",       price: 150, use: "水・木・金・土・日" },
+      { name: "じゃがいも",  qty: "4個",       price: 180, use: "土：肉じゃが" },
+      { name: "きゅうり",    qty: "2本",       price: 120, use: "火：酢の物" },
+      { name: "ピーマン",    qty: "2個",       price:  80, use: "木：炒め物" },
+      { name: "ミニトマト",  qty: "1パック",   price: 150, use: "土：サラダ" },
+      { name: "もやし",      qty: "2袋",       price:  80, use: "木・日" },
+      { name: "ニラ",        qty: "1/2束",     price:  80, use: "日：餃子" },
+      { name: "ごぼう",      qty: "1/3本",     price:  70, use: "水：豚汁" },
+      { name: "大根",        qty: "1/5本",     price:  60, use: "水：豚汁" },
+      { name: "長ねぎ",      qty: "2本",       price: 160, use: "火・土・日" },
+      { name: "青ねぎ",      qty: "1束",       price: 100, use: "木：冷奴" },
+      { name: "にんにく",    qty: "1玉",       price: 100, use: "月・木・日" },
+      { name: "生姜",        qty: "1かけ×2",  price:  80, use: "月・日" },
+    ]
+  },
+  {
+    cat: "豆腐・卵・乳製品", icon: "🥚",
+    items: [
+      { name: "卵",        qty: "2パック(20個)",         price: 480, use: "火・水・木・金・日" },
+      { name: "木綿豆腐",  qty: "1/2丁",                price:  80, use: "月：味噌汁" },
+      { name: "絹豆腐",    qty: "2丁",                  price: 220, use: "木：冷奴" },
+      { name: "こんにゃく",qty: "1/2枚",                price:  60, use: "水：豚汁" },
+      { name: "しらたき",  qty: "1袋",                  price:  90, use: "土：肉じゃが" },
+      { name: "牛乳",      qty: "500ml",                price: 130, use: "水：ハンバーグ / 金：スープ" },
+    ]
+  },
+  {
+    cat: "乾物・冷凍・缶詰", icon: "🧂",
+    items: [
+      { name: "乾燥わかめ",                    qty: "1袋",      price: 150, use: "月・火" },
+      { name: "かつお節",                      qty: "1袋",      price: 150, use: "木：冷奴" },
+      { name: "コーンポタージュ（缶orパウダー）",qty: "5人分",   price: 200, use: "金：スープ" },
+      { name: "冷凍枝豆",                      qty: "80g",      price: 100, use: "金：サラダ" },
+      { name: "餃子の皮",                      qty: "40枚",     price: 150, use: "日：餃子" },
+    ]
+  },
+  {
+    cat: "だし・スープ系", icon: "🍵",
+    items: [
+      { name: "だしパック（かつお・昆布）", qty: "1箱",      price: 200, use: "月・水・土" },
+      { name: "鶏ガラスープの素",           qty: "1袋",      price: 150, use: "木・日" },
+      { name: "コンソメ",                   qty: "1箱",      price: 200, use: "火" },
+      { name: "ドレッシング（市販）",        qty: "お好みで", price: 200, use: "土：サラダ" },
+    ]
+  },
+  {
+    cat: "調味料（在庫確認）", icon: "🫙",
+    items: [
+      { name: "味噌",             qty: "残量確認", price: 0, use: "月・水・土・日" },
+      { name: "醤油",             qty: "残量確認", price: 0, use: "全日" },
+      { name: "みりん・酒",       qty: "残量確認", price: 0, use: "月・火・水・土" },
+      { name: "砂糖・酢",         qty: "残量確認", price: 0, use: "火・水・金" },
+      { name: "ごま油",           qty: "残量確認", price: 0, use: "水・木・日" },
+      { name: "サラダ油（揚げ油）",qty: "残量確認", price: 0, use: "月・金" },
+      { name: "マヨネーズ",       qty: "残量確認", price: 0, use: "水・金" },
+      { name: "ケチャップ",       qty: "残量確認", price: 0, use: "水：ハンバーグソース" },
+      { name: "ウスターソース",   qty: "残量確認", price: 0, use: "水：ハンバーグソース" },
+      { name: "オイスターソース", qty: "残量確認", price: 0, use: "木：炒め物" },
+      { name: "片栗粉",           qty: "残量確認", price: 0, use: "月・木" },
+      { name: "薄力粉",           qty: "残量確認", price: 0, use: "金：チキン南蛮" },
+      { name: "パン粉",           qty: "残量確認", price: 0, use: "水：ハンバーグ" },
+      { name: "すりごま・白ごま", qty: "残量確認", price: 0, use: "月・日" },
+      { name: "ナツメグ",         qty: "少量",     price: 0, use: "水：ハンバーグ" },
+    ]
+  }
+];
+
+const nutritionProfiles = [
+  {
+    icon: "👩‍💻", name: "ママ（30代）", desc: "フルタイム勤務・疲労回復が大事",
+    bars: [
+      { label: "たんぱく質", pct: 75, color: "bc1" },
+      { label: "炭水化物", pct: 70, color: "bc2" },
+      { label: "鉄分", pct: 80, color: "bc3" },
+      { label: "カルシウム", pct: 65, color: "bc4" },
+    ],
+    note: "鉄分は女性に特に大切。ほうれん草・あさり・豚肉を積極的に！"
+  },
+  {
+    icon: "🏃", name: "パパ（マラソンランナー）", desc: "高エネルギー消費・回復が重要",
+    bars: [
+      { label: "たんぱく質", pct: 88, color: "bc1" },
+      { label: "炭水化物", pct: 85, color: "bc2" },
+      { label: "ビタミンB1", pct: 78, color: "bc3" },
+      { label: "カルシウム", pct: 72, color: "bc4" },
+    ],
+    note: "ご飯（炭水化物）をしっかり！豚肉のB1で疲労回復。レース前後は特に炭水化物を意識。"
+  },
+  {
+    icon: "👧", name: "長女（8歳）", desc: "小学2年生・骨の成長期",
+    bars: [
+      { label: "たんぱく質", pct: 80, color: "bc1" },
+      { label: "カルシウム", pct: 72, color: "bc4" },
+      { label: "鉄分", pct: 70, color: "bc3" },
+      { label: "ビタミンC", pct: 82, color: "bc2" },
+    ],
+    note: "骨の成長期！豆腐・味噌汁・小魚などでカルシウムをしっかり補給。"
+  },
+  {
+    icon: "👧", name: "次女（6歳）", desc: "幼稚園年長・元気いっぱい",
+    bars: [
+      { label: "たんぱく質", pct: 78, color: "bc1" },
+      { label: "カルシウム", pct: 68, color: "bc4" },
+      { label: "鉄分", pct: 72, color: "bc3" },
+      { label: "食物繊維", pct: 65, color: "bc2" },
+    ],
+    note: "野菜嫌いでも食べやすい調理を意識。煮物や炒め物で野菜を柔らかく！"
+  },
+  {
+    icon: "👦", name: "長男（4歳）", desc: "幼稚園年少・食べムラあり",
+    bars: [
+      { label: "たんぱく質", pct: 75, color: "bc1" },
+      { label: "カルシウム", pct: 65, color: "bc4" },
+      { label: "鉄分", pct: 68, color: "bc3" },
+      { label: "炭水化物", pct: 80, color: "bc2" },
+    ],
+    note: "食べムラは正常！無理に食べさせない。小さくカットして食べやすく◎"
+  }
+];
+
+// ========== RENDER ==========
+
+function renderWeekList() {
+  const el = document.getElementById('week-list');
+  el.innerHTML = meals.map((m, i) => `
+    <div class="day-card">
+      <div class="day-head">
+        <span class="day-label">${m.day}</span>
+        <div class="day-tags">
+          ${m.tags.map(t => `<span class="tag ${t.includes('揚げ') || t.includes('ご褒美') ? 'tag-special' : ''}">${t}</span>`).join('')}
+        </div>
+        <span class="day-time">⏱ ${m.time}分</span>
+      </div>
+      <div class="day-meals">
+        <div class="meal-row"><span class="meal-type t-rice">ご飯</span><span class="meal-name">${m.rice}</span></div>
+        <div class="meal-row"><span class="meal-type t-soup">汁物</span><span class="meal-name">${m.soup}</span></div>
+        <div class="meal-row"><span class="meal-type t-main">メイン</span><span class="meal-name">${m.main}</span></div>
+        <div class="meal-row"><span class="meal-type t-side">副菜</span><span class="meal-name">${m.side}</span></div>
+      </div>
+      <div class="day-footer">
+        <span class="kcal">約 ${m.kcal} kcal / 人</span>
+        <button class="recipe-btn" onclick="showDetail(${i})">レシピを見る →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showDetail(idx) {
+  const m = meals[idx];
+  document.getElementById('week-list').style.display = 'none';
+  const dv = document.getElementById('week-detail');
+  dv.style.display = 'block';
+  dv.innerHTML = `
+    <button class="back-btn" onclick="backToList()">← 一覧に戻る</button>
+    <div class="detail-title">${m.day}の献立</div>
+    ${m.recipes.map(r => `
+      <div class="recipe-card">
+        <div class="recipe-head">
+          <span class="ricon">${r.icon}</span>
+          <div class="recipe-head-text">
+            <div class="recipe-title">${r.name}</div>
+            <div class="recipe-cat">${r.cat}</div>
+          </div>
+          <div class="recipe-meta">
+            <div>⏱ ${r.time}分</div>
+            <div>${r.kcal} kcal</div>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <div class="section-label">材料（5人分）</div>
+          <div class="ingr-grid">
+            ${r.ingr.map(([n, q]) => `
+              <div class="ingr-row"><span>${n}</span><span class="ingr-qty">${q}</span></div>
+            `).join('')}
+          </div>
+          <div class="section-label">栄養（1人分目安）</div>
+          <div class="nutr-row">
+            <div class="nutr-item"><div class="nutr-val">${r.nutr.protein}g</div><div class="nutr-lbl">たんぱく質</div></div>
+            <div class="nutr-item"><div class="nutr-val">${r.nutr.carb}g</div><div class="nutr-lbl">炭水化物</div></div>
+            <div class="nutr-item"><div class="nutr-val">${r.nutr.fat}g</div><div class="nutr-lbl">脂質</div></div>
+            <div class="nutr-item"><div class="nutr-val">${r.nutr.calcium}mg</div><div class="nutr-lbl">カルシウム</div></div>
+          </div>
+          <div class="section-label">作り方</div>
+          <div class="steps"><ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+          <div class="tip">💡 ${r.tip}</div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function backToList() {
+  document.getElementById('week-list').style.display = 'block';
+  document.getElementById('week-detail').style.display = 'none';
+}
+
+function calcTotalPrice() {
+  var total = 0;
+  for (var i = 0; i < shoppingData.length; i++)
+    for (var j = 0; j < shoppingData[i].items.length; j++)
+      total += shoppingData[i].items[j].price;
+  return total;
+}
+
+function shopItemHTML(item, ci, ii, checks) {
+  var key = ci + '-' + ii;
+  var checked = !!checks[key];
+  var priceHTML = item.price > 0
+    ? '<span class="shop-iprice">¥' + item.price + '</span>'
+    : '<span class="shop-iprice-zero">在庫確認</span>';
+  return '<div class="shop-item ' + (checked ? 'checked' : '') + '" onclick="toggleCheck(\'' + key + '\')">'
+    + '<div class="chk">' + (checked ? '✓' : '') + '</div>'
+    + '<div class="shop-item-text">'
+    + '<span class="shop-iname">' + item.name + '</span>'
+    + '<span class="shop-use">' + item.use + ' ／ ' + item.qty + '</span>'
+    + '</div>'
+    + priceHTML
+    + '</div>';
+}
+
+function shopCatHTML(cat, ci, checks) {
+  var checkedCount = 0;
+  var subtotal = 0;
+  var itemsHTML = '';
+  for (var ii = 0; ii < cat.items.length; ii++) {
+    if (checks[ci + '-' + ii]) checkedCount++;
+    subtotal += cat.items[ii].price;
+    itemsHTML += shopItemHTML(cat.items[ii], ci, ii, checks);
+  }
+  var allDone = checkedCount === cat.items.length;
+  var subtotalHTML = subtotal > 0
+    ? '<div class="cat-subtotal">小計 ¥' + subtotal.toLocaleString() + '</div>'
+    : '<div class="cat-subtotal">在庫確認のみ</div>';
+  return '<div class="shop-cat">'
+    + '<div class="shop-cat-head">'
+    + '<span class="cicon">' + cat.icon + '</span>'
+    + '<span class="shop-cat-name">' + cat.cat + '</span>'
+    + '<span class="shop-cat-count">' + checkedCount + '/' + cat.items.length + '</span>'
+    + '<button class="shop-cat-all" onclick="toggleCat(event,' + ci + ')">' + (allDone ? '全解除' : '全選択') + '</button>'
+    + '</div>'
+    + '<div class="shop-items-list">' + itemsHTML + '</div>'
+    + subtotalHTML
+    + '</div>';
+}
+
+function totalItems() {
+  var n = 0;
+  for (var i = 0; i < shoppingData.length; i++) n += shoppingData[i].items.length;
+  return n;
+}
+
+function renderShopping() {
+  var checks = JSON.parse(localStorage.getItem('shopChecks') || '{}');
+  var checkedTotal = Object.keys(checks).filter(function(k) { return checks[k]; }).length;
+  var total = totalItems();
+  var pct = total > 0 ? Math.round(checkedTotal / total * 100) : 0;
+  var totalPrice = calcTotalPrice();
+  var remaining = BUDGET - totalPrice;
+  var budgetPct = Math.min(Math.round(totalPrice / BUDGET * 100), 100);
+  var isOver = totalPrice > BUDGET;
+
+  // budget bar
+  var bb = document.getElementById('shop-budget-bar');
+  bb.innerHTML = '<div class="budget-bar">'
+    + '<div class="budget-top">'
+    + '<span class="budget-label">週の食費目安</span>'
+    + '<span class="budget-amounts">'
+    + '<span class="budget-spent">¥' + totalPrice.toLocaleString() + '</span>'
+    + '<span class="budget-limit"> / ¥' + BUDGET.toLocaleString() + '</span>'
+    + '&nbsp;<span class="' + (isOver ? 'budget-over' : 'budget-ok') + '">'
+    + (isOver ? '予算超過 +¥' + (totalPrice - BUDGET).toLocaleString() : '残り ¥' + remaining.toLocaleString())
+    + '</span>'
+    + '</span>'
+    + '</div>'
+    + '<div class="btrack"><div class="' + (isOver ? 'bfill-over' : 'bfill-ok') + '" style="width:' + budgetPct + '%"></div></div>'
+    + '<div class="budget-note">※調味料は在庫あり想定。実際の価格はお店により異なります。</div>'
+    + '</div>';
+
+  // progress bar
+  var pb = document.getElementById('shop-progress-bar');
+  pb.innerHTML = '<div class="shop-progress">'
+    + '<div class="shop-progress-top">'
+    + '<span class="shop-progress-label">買い物進捗</span>'
+    + '<span class="shop-progress-count">' + checkedTotal + ' / ' + total + ' 品</span>'
+    + '</div>'
+    + '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+    + '</div>';
+
+  // list
+  var el = document.getElementById('shopping-list');
+  var html = '';
+  for (var ci = 0; ci < shoppingData.length; ci++) {
+    html += shopCatHTML(shoppingData[ci], ci, checks);
+  }
+  el.innerHTML = html;
+}
+
+function toggleCat(e, ci) {
+  e.stopPropagation();
+  var checks = JSON.parse(localStorage.getItem('shopChecks') || '{}');
+  var cat = shoppingData[ci];
+  var allDone = true;
+  for (var ii = 0; ii < cat.items.length; ii++) {
+    if (!checks[ci + '-' + ii]) { allDone = false; break; }
+  }
+  for (var ii = 0; ii < cat.items.length; ii++) {
+    checks[ci + '-' + ii] = !allDone;
+  }
+  localStorage.setItem('shopChecks', JSON.stringify(checks));
+  renderShopping();
+}
+
+function toggleCheck(key) {
+  const checks = JSON.parse(localStorage.getItem('shopChecks') || '{}');
+  checks[key] = !checks[key];
+  localStorage.setItem('shopChecks', JSON.stringify(checks));
+  renderShopping();
+}
+
+function resetChecks() {
+  localStorage.removeItem('shopChecks');
+  renderShopping();
+}
+
+function renderNutrition() {
+  const el = document.getElementById('nutrition-list');
+  el.innerHTML = nutritionProfiles.map(p => `
+    <div class="nutr-person-card">
+      <div class="person-head">
+        <span class="person-icon">${p.icon}</span>
+        <div>
+          <div class="person-name">${p.name}</div>
+          <div class="person-desc">${p.desc}</div>
+        </div>
+      </div>
+      ${p.bars.map(b => `
+        <div class="bar-row">
+          <div class="bar-labels"><span>${b.label}</span><span>充足率 ${b.pct}%</span></div>
+          <div class="bar-track"><div class="bar-fill ${b.color}" style="width:${b.pct}%"></div></div>
+        </div>
+      `).join('')}
+      <div class="person-note">${p.note}</div>
+    </div>
+  `).join('');
+}
+
+// ========== NAV ==========
+
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('nav button').forEach((btn, i) => {
+    btn.classList.toggle('active', ['week','shopping','nutrition'][i] === name);
+  });
+}
+
+// ========== INIT ==========
+renderWeekList();
+renderShopping();
+renderNutrition();
+</script>
+</body>
+</html>
